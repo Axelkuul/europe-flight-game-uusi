@@ -14,7 +14,7 @@ DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": "Leosaa07",
+    "password": "Hamahakki123!",
     "database": "europe_airport_game"
 }
 
