@@ -48,21 +48,24 @@ input[type="text"]:focus {
     border-radius: 6px;
 }
 
-button {
-    width: 100%;
-    padding: 14px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #ffffff;
-    background-color: #4caf50;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background-color 0.2s;
+.buttonload {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  padding: 15px 0;
+  background-color: #4CAF50;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 18px;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
-button:hover {
-    background-color: #45a049;
+.buttonload:hover {
+  background-color: #45a049;
 }
 
 button:active {

@@ -23,6 +23,21 @@ body {
 
 .otsikko {
     text-align: center;
-    margin-top: -200px;
+    margin-top: 50;
 }
 
+.scoreboard {
+    text-align: center;
+    color: white;
+}
+
+#leaderboard-list {
+    list-style: none;
+    padding: 0;
+    margin: 20px auto;
+}
+
+#leaderboard-list li {
+    padding: 8px 0;
+    font-size: 1.1rem;
+}
