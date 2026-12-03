@@ -23,7 +23,7 @@ body {
 
 .otsikko {
     text-align: center;
-    margin-top: 50;
+    margin-top: -400;
 }
 
 .scoreboard {
@@ -40,4 +40,14 @@ body {
 #leaderboard-list li {
     padding: 8px 0;
     font-size: 1.1rem;
+}
+.buttonmain {
+  display: inline-block;
+  margin-top: -50px;
+  padding: 10px 20px;
+  background-color: #007bff;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  font-family: sans-serif;
 }
