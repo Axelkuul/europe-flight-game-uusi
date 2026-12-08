@@ -131,44 +131,38 @@ function loadOptions(ident) {
           Math.min(totalPoints, MAX_POINTS).toFixed(2) + " p</b>";
         box.appendChild(details);
 
-        const button = document.createElement("button");
+                const button = document.createElement("button");
         button.className = "fly-btn";
+        button.textContent = enough ? "Lennä tänne" : "Polttoaine ei riitä";
+        button.disabled = !enough;
 
-        if (co2Used >= Co2_Max) 
-        button.textContent = "CO₂-PÄÄSTÖRAJA YLITETTY!";
-        button.disabled = true;
-
-       if (totalPoints >= 100) {
-       button.textContent = "🎉 OLET VOITTANUT!";
-       button.disabled = true;
-      } else {
-      button.textContent = enough ? "Lennä tänne" : "Polttoaine ei riitä";
-      button.disabled = !enough;
-}
-      
         button.onclick = () => {
-        map.closePopup();
+          map.closePopup();
 
-        fuel -= fuelNeeded;       // Vähentää polttoainetta
-        co2Used += co2;           // Lisää CO₂-päästöt
-        totalPoints = Math.min(totalPoints + points, MAX_POINTS);    // Lisää lennon pisteet vanhoihin pisteisiin
-        flights += 1;             // Lisää lentojen määrää
-      
-      if (co2Used >= Co2_Max) {
-      loadOptions(airport.ident);
-      return;
+          fuel -= fuelNeeded;       // Vähentää polttoainetta
+          co2Used += co2;           // Lisää CO₂-päästöt
+          totalPoints = Math.min(totalPoints + points, MAX_POINTS);
+          flights += 1;             // Lisää lentojen määrää
 
-    }
+          if (co2Used >= Co2_Max) {
+            window.location.href = "/co2";
+            return;
+          }
 
-      if (totalPoints >= MAX_POINTS) {
-      loadOptions(airport.ident);
-      return;
+          // Voitto: pisteet täynnä
+          if (totalPoints >= MAX_POINTS) {
+            window.location.href = "/voitto";
+            return;
+          }
 
+          // Häviö: bensa loppui eikä pisteitä tankkaukseen
+          if (fuel <= 0 && totalPoints < 20) {
+            window.location.href = "/bensa";
+            return;
+          }
 
-  }
-        loadOptions(airport.ident);
-
-    };
+          loadOptions(airport.ident);
+        };
 
         box.appendChild(button);
 

@@ -11,7 +11,7 @@ DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": os.getenv("DB_PASSWORD", "Leosaa07"),
+    "password": os.getenv("DB_PASSWORD", "salasana_tähän"),
     "database": "europe_airport_game"
 }
 
@@ -65,6 +65,21 @@ def check_game_status(player):
 @app.route("/kartta")
 def kartta():
     return render_template("kartta.html")
+
+
+@app.route("/voitto")
+def voitto():
+    return render_template("voitto.html")
+
+
+@app.route("/bensa")
+def havio_bensa():
+    return render_template("bensa.html")
+
+
+@app.route("/co2")
+def havio_co2():
+    return render_template("co2.html")
 
 
 # --------------------------------
