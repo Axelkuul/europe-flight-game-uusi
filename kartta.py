@@ -6,12 +6,11 @@ import os
 
 app = Flask(__name__)
 
-# Kirjoita salasana tähän tai aseta ympäristömuuttuja DB_PASSWORD.
 DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": "Hamahakki123!",
+    "password": "Sukram260106",
     "database": "europe_airport_game"
 }
 
@@ -19,6 +18,21 @@ DB_CONFIG = {
 def create_connection():
     return mysql.connector.connect(**DB_CONFIG)
 
+
+def hae_pelaaja(cursor, tunnus):
+    if tunnus and str(tunnus).isdigit():
+        cursor.execute("SELECT * FROM player WHERE id = %s", (int(tunnus),))
+        player = cursor.fetchone()
+        if player:
+            return player
+    elif tunnus:
+        cursor.execute("SELECT * FROM player WHERE screen_name = %s ORDER BY id DESC LIMIT 1", (tunnus,))
+        player = cursor.fetchone()
+        if player:
+            return player
+
+    cursor.execute("SELECT * FROM player ORDER BY id DESC LIMIT 1")
+    return cursor.fetchone()
 
 # --------------------------------
 # LENTOON LIITTYVÄT FUNKTIOT
@@ -58,12 +72,28 @@ def check_game_status(player):
 
 
 # --------------------------------
-# SIVU
+# SIVUT (HTML)
 # --------------------------------
 
 @app.route("/")
 def index():
     return render_template("main.html")
+
+
+@app.route("/newgame")
+def newgame():
+    return render_template("newgame.html")
+
+
+@app.route("/loadgame")
+def loadgame():
+    return render_template("loadgame-testi.html")
+
+
+@app.route("/kartta")
+def kartta():
+    return render_template("kartta.html")
+
 
 @app.route("/voitto")
 def voitto():
@@ -74,21 +104,11 @@ def voitto():
 def havio_bensa():
     return render_template("bensa.html")
 
+
 @app.route("/co2")
 def havio_co2():
     return render_template("co2.html")
 
-@app.route("/newgame")
-def newgame():
-    return render_template("newgame.html")
-
-@app.route("/loadgame")
-def loadgame():
-    return render_template("loadgame-testi.html")
-
-@app.route("/kartta")
-def kartta():
-    return render_template("kartta.html")
 
 # --------------------------------
 # API: uuden pelin aloitus
@@ -96,7 +116,7 @@ def kartta():
 
 @app.route("/api/login", methods=["POST"])
 def api_login():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     screen_name = data.get("screen_name")
 
     if not screen_name:
@@ -106,30 +126,43 @@ def api_login():
     cursor = conn.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
-            SELECT ident FROM airport
-            WHERE type = 'large_airport' AND continent = 'EU'
-            ORDER BY RAND() LIMIT 1
-        """)
-        start_airport = cursor.fetchone()["ident"]
+        start_airport = "LKPR"  # Praha on aina aloituskenttä
 
         cursor.execute("""
             INSERT INTO player (screen_name, current_airport, Total_fuel, Total_fuel_consumed, Co2_consumed, Co2_Max, Goal_points)
             VALUES (%s, %s, 3000, 0, 0, 2500, 0)
         """, (screen_name, start_airport))
-        conn.commit()
 
-        return jsonify({
-            "player": {
-                "id": cursor.lastrowid
-            }
-        })
+        conn.commit()
+        return jsonify({"player": {"id": cursor.lastrowid}})
+
     except Exception as e:
         print("LOGIN-VIRHE:", e)
         return jsonify({"error": str(e)}), 500
+
     finally:
         cursor.close()
         conn.close()
+
+# --------------------------------
+# API: pelaajan tiedot
+# --------------------------------
+
+@app.route("/api/player/<tunnus>", methods=["GET"])
+def get_player_info(tunnus):
+    conn = create_connection()
+    cursor = conn.cursor(dictionary=True)
+
+    try:
+        player = hae_pelaaja(cursor, tunnus)
+        if player is None:
+            return jsonify({"error": "Player not found"}), 404
+        return jsonify(player)
+
+    finally:
+        cursor.close()
+        conn.close()
+
 
 # --------------------------------
 # API: tulostaulukko (Top 10)
@@ -139,6 +172,7 @@ def api_login():
 def get_leaderboard():
     conn = create_connection()
     cursor = conn.cursor(dictionary=True)
+
     try:
         cursor.execute("""
             SELECT screen_name, Goal_points 
@@ -148,12 +182,15 @@ def get_leaderboard():
         """)
         players = cursor.fetchall()
         return jsonify(players)
+
     except Exception as e:
         print("LEADERBOARD-VIRHE:", e)
         return jsonify({"error": str(e)}), 500
+
     finally:
         cursor.close()
         conn.close()
+
 
 # --------------------------------
 # API: nykyinen kenttä + 4 vaihtoehtoa lentotietoineen
@@ -193,15 +230,13 @@ def api_vaihtoehdot(ident):
             return jsonify({"error": "Kartassa on alle 4 sopivaa lentokenttää."}), 400
 
         chosen = random.sample(rows, 4)
-
         departure = (float(current[2]), float(current[3]))
 
         options = []
         for row in chosen:
             destination = (float(row[2]), float(row[3]))
-
             distance = calculate_distance(departure, destination)
-            fuel = fuel_consumed(distance, "Clear")   # ei säätä, 1 l / km
+            fuel = fuel_consumed(distance, "Clear")
             co2 = co2_consumed(fuel)
             points = calculate_points(distance, co2)
 
@@ -237,7 +272,7 @@ def api_vaihtoehdot(ident):
             conn.close()
 
 
-    # --------------------------------
+# --------------------------------
 # API: 4 vaihtoehtoista lentokenttää
 # --------------------------------
 
@@ -257,7 +292,6 @@ def get_airports(current_airport):
 
         airports = cursor.fetchall()
         selected = random.sample(airports, min(4, len(airports)))
-
         return jsonify(selected)
 
     finally:
@@ -271,23 +305,15 @@ def get_airports(current_airport):
 
 @app.route("/api/preview-flight", methods=["POST"])
 def preview_flight():
-    data = request.get_json()
-
-    username = data["username"]
-    destination_ident = data["destination"]
+    data = request.get_json(silent=True) or {}
+    tunnus = data.get("username") or data.get("player_id")
+    destination_ident = data.get("destination")
 
     conn = create_connection()
     cursor = conn.cursor(dictionary=True)
 
     try:
-        cursor.execute("""
-            SELECT current_airport, Total_fuel
-            FROM player
-            WHERE id = %s
-        """, (username,))
-
-        player = cursor.fetchone()
-
+        player = hae_pelaaja(cursor, tunnus)
         if player is None:
             return jsonify({"error": "Player not found"}), 404
 
@@ -297,10 +323,7 @@ def preview_flight():
             WHERE ident IN (%s, %s)
         """, (player["current_airport"], destination_ident))
 
-        airports = {
-            row["ident"]: row
-            for row in cursor.fetchall()
-        }
+        airports = {row["ident"]: row for row in cursor.fetchall()}
 
         if player["current_airport"] not in airports or destination_ident not in airports:
             return jsonify({"error": "Airport not found"}), 404
@@ -314,11 +337,9 @@ def preview_flight():
         )
 
         weather = random.choice(["Clear", "Cloudy", "Storm"])
-
         fuel = fuel_consumed(distance, weather)
         co2 = co2_consumed(fuel)
         points = calculate_points(distance, co2)
-
         available_fuel = float(player["Total_fuel"] or 0)
 
         return jsonify({
@@ -350,32 +371,22 @@ def preview_flight():
 
 @app.route("/api/confirm-flight", methods=["POST"])
 def confirm_flight():
-    data = request.get_json()
-
-    username = data["username"]
-    destination_ident = data["destination"]
-    raw = data["raw"]
+    data = request.get_json(silent=True) or {}
+    tunnus = data.get("username") or data.get("player_id")
+    destination_ident = data.get("destination")
+    raw = data.get("raw") or {}
 
     conn = create_connection()
     cursor = conn.cursor(dictionary=True)
 
     try:
-        # Tarkistetaan, että pelaaja on olemassa
-        cursor.execute("""
-            SELECT *
-            FROM player
-            WHERE id = %s
-        """, (username,))
-
-        player = cursor.fetchone()
-
+        player = hae_pelaaja(cursor, tunnus)
         if player is None:
             return jsonify({"error": "Player not found"}), 404
 
-        if float(player["Total_fuel"] or 0) < float(raw["fuel"]):
+        if float(player["Total_fuel"] or 0) < float(raw.get("fuel", 0)):
             return jsonify({"error": "Not enough fuel"}), 400
 
-        # Päivitetään pelaajan tiedot
         cursor.execute("""
             UPDATE player
             SET current_airport = %s,
@@ -392,17 +403,12 @@ def confirm_flight():
             raw["fuel"],
             raw["co2"],
             raw["points"],
-            username
+            player["id"]
         ))
 
         conn.commit()
 
-        cursor.execute("""
-            SELECT *
-            FROM player
-            WHERE id = %s
-        """, (username,))
-
+        cursor.execute("SELECT * FROM player WHERE id = %s", (player["id"],))
         updated_player = cursor.fetchone()
 
         return jsonify({
@@ -414,9 +420,11 @@ def confirm_flight():
         cursor.close()
         conn.close()
 
+
 # --------------------------------
 # API: pelaajan pisteet
 # --------------------------------
+
 @app.route("/api/pisteet/<int:player_id>")
 def hae_pisteet(player_id):
     conn = create_connection()
@@ -447,26 +455,32 @@ def hae_pisteet(player_id):
     finally:
         cursor.close()
         conn.close()
+
+
 # --------------------------------
 # API: polttoaineen ostaminen
 # --------------------------------
 
 @app.route("/api/refill", methods=["POST"])
 def refill_fuel():
-    data = request.get_json()
-    username = data["username"]
+    data = request.get_json(silent=True) or {}
+    tunnus = data.get("username") or data.get("player_id")
 
     conn = create_connection()
     cursor = conn.cursor(dictionary=True)
 
     try:
+        player = hae_pelaaja(cursor, tunnus)
+        if player is None:
+            return jsonify({"error": "Player not found"}), 404
+
         cursor.execute("""
-        UPDATE player
-        SET Total_fuel = 3000,
-        Goal_points = Goal_points - 20
-        WHERE id = %s
-        AND Goal_points >= 20
-""", (username,))
+            UPDATE player
+            SET Total_fuel = 3000,
+                Goal_points = Goal_points - 20
+            WHERE id = %s
+              AND Goal_points >= 20
+        """, (player["id"],))
 
         conn.commit()
 
@@ -475,21 +489,18 @@ def refill_fuel():
                 "error": "You do not have enough points (need 20)."
             }), 400
 
-        cursor.execute("""
-            SELECT *
-            FROM player
-            WHERE id = %s
-        """, (username,))
-
-        player = cursor.fetchone()
+        cursor.execute("SELECT * FROM player WHERE id = %s", (player["id"],))
+        updated_player = cursor.fetchone()
 
         return jsonify({
-            "message": "Bought 2000 litres of fuel!",
-            "player": player
+            "message": "Refilled fuel tank to 3000 litres!",
+            "player": updated_player
         })
 
     finally:
         cursor.close()
         conn.close()
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
