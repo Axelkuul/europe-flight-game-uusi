@@ -1,0 +1,15 @@
+body{
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+    color: #ffffff;
+
+    background-image: url("co2_taustakuva.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
