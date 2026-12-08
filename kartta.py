@@ -11,7 +11,7 @@ DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": "Sukram260106",
+    "password": "Laita oma",
     "database": "europe_airport_game"
 }
 
@@ -77,20 +77,70 @@ def loadgame():
 def kartta():
     return render_template("kartta.html")
 
-@app.route("/voitto")
-def voitto():
-    return render_template("voitto.html")
+# --------------------------------
+# API: uuden pelin aloitus
+# --------------------------------
 
+@app.route("/api/login", methods=["POST"])
+def api_login():
+    data = request.get_json()
+    screen_name = data.get("screen_name")
 
-@app.route("/bensa")
-def havio_bensa():
-    return render_template("bensa.html")
+    if not screen_name:
+        return jsonify({"error": "Nimi puuttuu"}), 400
 
+    conn = create_connection()
+    cursor = conn.cursor(dictionary=True)
 
-@app.route("/co2")
-def havio_co2():
-    return render_template("co2.html")
+    try:
+        cursor.execute("""
+            SELECT ident FROM airport
+            WHERE type = 'large_airport' AND continent = 'EU'
+            ORDER BY RAND() LIMIT 1
+        """)
+        start_airport = cursor.fetchone()["ident"]
 
+        cursor.execute("""
+            INSERT INTO player (screen_name, current_airport, Total_fuel, Total_fuel_consumed, Co2_consumed, Co2_Max, Goal_points)
+            VALUES (%s, %s, 3000, 0, 0, 2500, 0)
+        """, (screen_name, start_airport))
+        conn.commit()
+
+        return jsonify({
+            "player": {
+                "id": cursor.lastrowid
+            }
+        })
+    except Exception as e:
+        print("LOGIN-VIRHE:", e)
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+# --------------------------------
+# API: tulostaulukko (Top 10)
+# --------------------------------
+
+@app.route("/api/leaderboard", methods=["GET"])
+def get_leaderboard():
+    conn = create_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT screen_name, Goal_points 
+            FROM player 
+            ORDER BY Goal_points DESC 
+            LIMIT 10
+        """)
+        players = cursor.fetchall()
+        return jsonify(players)
+    except Exception as e:
+        print("LEADERBOARD-VIRHE:", e)
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
 
 # --------------------------------
 # API: nykyinen kenttä + 4 vaihtoehtoa lentotietoineen
@@ -173,31 +223,8 @@ def api_vaihtoehdot(ident):
         if conn:
             conn.close()
 
-# --------------------------------
-# API: tulostaulukko (Top 10)
-# --------------------------------
 
-@app.route("/api/leaderboard", methods=["GET"])
-def get_leaderboard():
-    conn = create_connection()
-    cursor = conn.cursor(dictionary=True)
-    try:
-        cursor.execute("""
-            SELECT screen_name, Goal_points 
-            FROM player 
-            ORDER BY Goal_points DESC 
-            LIMIT 10
-        """)
-        players = cursor.fetchall()
-        return jsonify(players)
-    except Exception as e:
-        print("LEADERBOARD-VIRHE:", e)
-        return jsonify({"error": str(e)}), 500
-    finally:
-        cursor.close()
-        conn.close()
-
-# --------------------------------
+    # --------------------------------
 # API: 4 vaihtoehtoista lentokenttää
 # --------------------------------
 
