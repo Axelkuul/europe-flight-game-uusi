@@ -7,6 +7,11 @@ body {
     height: 100vh;
     margin: 0;
     font-family: sans-serif;
+
+    background-image: url("Lentokone_ilmassa.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .scoreboard {

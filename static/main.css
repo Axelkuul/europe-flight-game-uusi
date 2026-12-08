@@ -6,12 +6,22 @@ body {
     height: 100vh;
     margin: 0;
     font-family: sans-serif;
+
+    background-image: url("Lentokone_parkkeerattu.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+h1 {
+    color: white;
+    text-shadow: 2px 2px 6px black;
 }
 
 .button {
   display: inline-block;
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: rgb(19, 161, 19);
   color: white;
   text-decoration: none;
   border-radius: 5px;
@@ -21,9 +31,13 @@ body {
   display: inline-block;
   margin-top: 40px;
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: rgb(19, 161, 19);
   color: white;
   text-decoration: none;
   border-radius: 5px;
   font-family: sans-serif;
+}
+
+.taustakuva {
+  
 }
