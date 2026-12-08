@@ -1,13 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='voitto.css') }}">
+
     <title>Voitit</title>
 </head>
 <body>
-    <h1>Voitit pelin! Sait 100 pisteitä.</h1>
-    <button onclick="window.location.href='/'">Yritä uudelleen?</button>
+
+    <div class="voitto-container">
+
+        <h1>Voitit pelin!</h1>
+
+        <h2>Sait 100 pistettä.</h2>
+
+        <button onclick="window.location.href='/'" class="nappi">
+            Takaisin aloitukseen
+        </button>
+
+    </div>
+
 </body>
 </html>

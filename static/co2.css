@@ -1,15 +1,47 @@
-body{
+body {
     margin: 0;
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
-    align-items: center;
-    background-color: #ffffff;
-    font-family: Arial, sans-serif;
-    color: #ffffff;
+    align-items: flex-start;
 
     background-image: url("co2_taustakuva.png");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.havis-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+
+    margin-top: 40px;
+    gap: 20px;
+}
+
+.havis-container h1 {
+    font-size: 40px;
+    margin: 0;
+    text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.9);
+}
+
+.nappi {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 10px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.nappi:hover {
+    background-color: #218838;
 }

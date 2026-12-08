@@ -1,13 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='bensa.css') }}">
+
     <title>Hävisit</title>
 </head>
 <body>
-    <h1>Hävisit pelin. Polttoaine loppui kesken.</h1>
-    <button onclick="window.location.href='/'">Yritä uudelleen?</button>
+
+    <div class="bensa-container">
+
+        <h1>Hävisit pelin!</h1>
+
+        <h1>Polttoaine loppui kesken.</h1>
+
+        <button onclick="window.location.href='/'" class="nappi">
+            Takaisin aloitukseen
+        </button>
+
+    </div>
+
 </body>
 </html>
