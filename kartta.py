@@ -11,7 +11,7 @@ DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": os.getenv("DB_PASSWORD", "salasana_tähän"),
+    "password": "Sukram260106",
     "database": "europe_airport_game"
 }
 
@@ -452,4 +452,4 @@ def refill_fuel():
         cursor.close()
         conn.close()
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5001, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)
