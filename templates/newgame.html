@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uuden pelin aloitus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='newgame.css') }}">
+</head>
+<body>
+  <div class="game-menu">
+    <input type="text" id="playerName" placeholder="Kirjoita nimesi tähän" maxlength="20">
+    <div class="rules">
+      <strong>Pelin säännöt:</strong>
+      <p>
+        1. Kirjoita pelinimesi yllä olevaan kenttään.<br>
+        2. Kerää pisteitä lentämällä yhdelle annetuista lentokenttävaihtoehdoista.<br>
+        3. Peli päättyy, kun olet kerännyt 100 pistettä.<br>
+        4. Häviät pelin jos sinulta loppuu bensa, CO2-päästöt ovat liian korkeat tai pisteet loppuvat kesken.
+      </p>
+    </div>
+    <button onclick="startNewGame()" class="buttonload">START</button>
+  </div>
+  <script src="{{ url_for('static', filename='newgame.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scoreboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='loadgame-testi.css') }}">
+</head>
+<body>
+    <section class="scoreboard">
+        <div class="scoreboard_sisältö">
+            <h1 class="otsikko">scoreboard</h1>
+            <ul id="leaderboard-list"></ul>
+        </div>
+    </section>
+    <a href="/" class="buttonmain">Main menu</a>
+
+    <script>
+        async function loadScoreboard() {
+            try {
+                const res = await fetch("/api/leaderboard");
+                if (!res.ok) throw new Error("Palvelinvirhe");
+                const players = await res.json();
+
+                const list = document.getElementById("leaderboard-list");
+                list.innerHTML = players.map((p, i) => 
+                    `<li>${i + 1}. ${p.screen_name} - ${Math.round(p.Goal_points || 0)} pts</li>`
+                ).join("");
+            } catch (error) {
+                document.getElementById("leaderboard-list").innerHTML = 
+                    "<li style='color: #ff6b6b;'>Tuloksia ei voitu ladata (tarkista että Python-palvelin on päällä).</li>";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadScoreboard);
+    </script>
+</body>
+</html>

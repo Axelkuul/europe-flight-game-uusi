@@ -62,10 +62,20 @@ def check_game_status(player):
 # --------------------------------
 
 @app.route("/")
+def index():
+    return render_template("main.html")
+
+@app.route("/newgame")
+def newgame():
+    return render_template("newgame.html")
+
+@app.route("/loadgame")
+def loadgame():
+    return render_template("loadgame-testi.html")
+
 @app.route("/kartta")
 def kartta():
     return render_template("kartta.html")
-
 
 @app.route("/voitto")
 def voitto():
@@ -163,8 +173,31 @@ def api_vaihtoehdot(ident):
         if conn:
             conn.close()
 
+# --------------------------------
+# API: tulostaulukko (Top 10)
+# --------------------------------
 
-    # --------------------------------
+@app.route("/api/leaderboard", methods=["GET"])
+def get_leaderboard():
+    conn = create_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
+        cursor.execute("""
+            SELECT screen_name, Goal_points 
+            FROM player 
+            ORDER BY Goal_points DESC 
+            LIMIT 10
+        """)
+        players = cursor.fetchall()
+        return jsonify(players)
+    except Exception as e:
+        print("LEADERBOARD-VIRHE:", e)
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+# --------------------------------
 # API: 4 vaihtoehtoista lentokenttää
 # --------------------------------
 
