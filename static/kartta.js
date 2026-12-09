@@ -1,5 +1,5 @@
 const MAX_FUEL = 3000;
-const MAX_POINTS = 100;
+const MAX_POINTS = 500;
 const Co2_Max = 2500;
 
 let totalPoints = 0;

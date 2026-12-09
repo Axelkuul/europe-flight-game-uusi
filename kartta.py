@@ -56,7 +56,7 @@ def co2_consumed(fuel):
 
 
 def calculate_points(distance, co2):
-    return round(distance * 0.05, 2)
+    return round(distance * 0.11, 2)
 
 
 def check_game_status(player):
@@ -66,7 +66,7 @@ def check_game_status(player):
 
     if co2 >= co2_max:
         return "LOST_ACTIVISTS"
-    if points >= 100 and co2 < co2_max:
+    if points >= 500 and co2 < co2_max:
         return "WON"
     return "ACTIVE"
 
