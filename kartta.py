@@ -63,11 +63,14 @@ def check_game_status(player):
     points = float(player.get("Goal_points") or 0)
     co2 = float(player.get("Co2_consumed") or 0)
     co2_max = float(player.get("Co2_Max") or 999999)
+    fuel = float(player.get("Total_fuel") or 0)
 
     if co2 >= co2_max:
         return "LOST_ACTIVISTS"
-    if points >= 500 and co2 < co2_max:
+    if points >= 1000 and co2 < co2_max:
         return "WON"
+    if fuel <= 0:
+        return "LOST_FUEL"
     return "ACTIVE"
 
 
@@ -130,7 +133,7 @@ def api_login():
 
         cursor.execute("""
             INSERT INTO player (screen_name, current_airport, Total_fuel, Total_fuel_consumed, Co2_consumed, Co2_Max, Goal_points)
-            VALUES (%s, %s, 3000, 0, 0, 2500, 0)
+            VALUES (%s, %s, 3000, 0, 0, 5000, 0)
         """, (screen_name, start_airport))
 
         conn.commit()
@@ -382,16 +385,15 @@ def confirm_flight():
     try:
         player = hae_pelaaja(cursor, tunnus)
         if player is None:
-            return jsonify({"error": "Player not found"}), 404
-
-        if float(player["Total_fuel"] or 0) < float(raw.get("fuel", 0)):
-            return jsonify({"error": "Not enough fuel"}), 400
+            if float(player["Total_fuel"] or 0) <= 0:
+                return jsonify({"error": "Bensa on loppu, tankkaa ensin."}), 400
+            
 
         cursor.execute("""
             UPDATE player
             SET current_airport = %s,
                 destination = %s,
-                Total_fuel = Total_fuel - %s,
+                Total_fuel = GREATEST(0, Total_fuel - %s),
                 Total_fuel_consumed = Total_fuel_consumed + %s,
                 Co2_consumed = Co2_consumed + %s,
                 Goal_points = Goal_points + %s
