@@ -20,9 +20,13 @@ async function startNewGame() {
             return;
         }
 
+        
         const data = await res.json();
 
+        localStorage.setItem("player_id", data.player.id);
+
         window.location.href = `/kartta?id=${data.player.id}`;
+
     } catch (error) {
         alert("Yhteyttä palvelimeen ei saatu. Onko Python-koodi päällä?");
     }

@@ -8,7 +8,8 @@ let fuel = 3000;
 let flights = 0;
 let currentAirport = "LKPR";
 
-const playerId = localStorage.getItem("player_id") || localStorage.getItem("username");
+const params = new URLSearchParams(window.location.search);
+const playerId = params.get("id") || localStorage.getItem("player_id");
 const info = document.getElementById("info");
 const buyFuelButton = document.getElementById("buyFuel");
 

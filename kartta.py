@@ -10,7 +10,7 @@ DB_CONFIG = {
     "host": "127.0.0.1",
     "port": 3306,
     "user": "root",
-    "password": "Sukram260106",
+    "password": "Hamahakki123!",
     "database": "europe_airport_game"
 }
 
@@ -56,7 +56,7 @@ def co2_consumed(fuel):
 
 
 def calculate_points(distance, co2):
-    return round(distance * 0.1, 2)
+    return round(distance * 0.05, 2)
 
 
 def check_game_status(player):
